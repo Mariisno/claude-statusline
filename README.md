@@ -53,7 +53,7 @@ Three parts, and you can use any of them alone. All of them stop by themselves a
 | Snow behind the text, and a nisse and a spruce above the prompt | `/plugin install jul --marketplace Mariisno/claude-statusline` |
 | tmux: a string of lights and a countdown to Christmas Eve | copy `themes/jul/jul-tmux.sh` to `~/.claude/scripts/` and run it. `--av` turns it off |
 
-With the plugin installed, `/jul` turns all three off and on. The switch is the file `~/.claude/jul-av`: while it exists, Christmas is off. The snow needs Claude Code's fullscreen interface. The tmux theme never edits your `~/.tmux.conf`, and is tested with tmux 3.7b on macOS.
+In windows narrower than 120 columns the nisse and the spruce become one line, and there is less snow. With the plugin installed, `/jul` turns all three off and on. The switch is the file `~/.claude/jul-av`: while it exists, Christmas is off. The snow needs Claude Code's fullscreen interface. The tmux theme never edits your `~/.tmux.conf`, and is tested with tmux 3.7b on macOS.
 
 ## What it shows
 

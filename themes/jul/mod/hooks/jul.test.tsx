@@ -8,7 +8,7 @@ const band = {
   component: 'AbovePrompt',
   requestId: 'site:above-prompt',
   surface: 'terminal',
-  props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 15, bodyColumns: 80, scroll, view },
+  props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 15, bodyColumns: 176, scroll, view },
 } as const
 
 const at = (iso: string) => ({ value: Date.parse(iso) })
@@ -24,6 +24,16 @@ for (const [iso, text] of [
     on('clock.now', () => at(iso))
     const ui = await $.ui.mount(band)
     expect((await ui.find({ type: 'Text', text }))?.text).toBe(text)
+    await ui.unmount()
+  })
+}
+
+for (const [bodyColumns, isShort] of [[176, false], [120, false], [119, true], [85, true]] as const) {
+  test(`${bodyColumns} kolonner: ${isShort ? 'én rad' : 'nisse og grantre'}`, async ($, on) => {
+    on('clock.now', () => at('2026-12-22T12:00:00Z'))
+    const ui = await $.ui.mount({ ...band, props: { ...band.props, bodyColumns } })
+    expect((await ui.find({ type: 'Text', text: '2 dager til julaften' }))?.text).toBe('2 dager til julaften')
+    expect((await ui.find({ type: 'Text', text: '/jul slår av og på' })) === undefined).toBe(isShort)
     await ui.unmount()
   })
 }
