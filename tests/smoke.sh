@@ -38,6 +38,22 @@ STATUSLINE_PERSONAL=0 run 'signature off: no Sussi' "$opus" 'Opus' '🐈'
 STATUSLINE_NAME=Ola run 'own name' "$opus" ', Ola' 'Mari'
 STATUSLINE_NAME= run 'no name' "$opus" 'Opus' 'Mari'
 CLAUDE_CONFIG_DIR="$tmp/.claude-second" run 'no account tag' "$opus" 'Opus' 'SECOND'
+# Narrow windows get a short version, and an unknown width gets the full one.
+COLUMNS=88 run 'narrow: no greeting text' "$full" 'Opus' ', Mari'
+COLUMNS=88 run 'narrow: context keeps its dots' "$full" '●●●●'
+COLUMNS=88 run 'narrow: limits are numbers only' "$full" '60%' '●●●●●●○'
+COLUMNS=176 run 'wide: full line' "$full" ', Mari'
+COLUMNS= run 'unknown width: full line' "$full" ', Mari'
+# The Christmas theme: opt-in, only in season, and off while ~/.claude/jul-av exists.
+mkdir -p "$tmp/bin" "$tmp/.claude"
+printf '#!/bin/bash\n[ "$1" = "+%%m%%d" ] && { echo "$FAKE_DAY"; exit; }\nexec %s "$@"\n' "$(command -v date)" > "$tmp/bin/date"; chmod +x "$tmp/bin/date"
+jul() { PATH="$tmp/bin:$PATH" FAKE_DAY="$1" STATUSLINE_THEME="$2" run "${@:3}"; }
+jul 1222 jul 'jul: tree in the greeting' "$opus" ', Mari 🎄'
+jul 0106 jul 'jul: last day' "$opus" '🎁'
+jul 0107 jul 'jul: over on 7 January' "$opus" 'Opus' '🎄'
+jul 1222 '' 'jul: off unless you ask for it' "$opus" 'Opus' '🎄'
+STATUSLINE_PERSONAL=0 jul 1222 jul 'jul: no Sussi without the signature' "$opus" '🎁' '🐈'
+touch "$tmp/.claude/jul-av"; jul 1222 jul 'jul: off with the jul-av file' "$opus" 'Opus' '🎄'; rm "$tmp/.claude/jul-av"
 for flag in --version --help; do
   out=$(bash "$root/statusline.sh" "$flag" </dev/null 2>&1)
   if [[ "$out" == *"by Mari Svennevik Notland"* ]]; then echo "✓ $flag"; else echo "✗ $flag: $out"; failed=1; fi

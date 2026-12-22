@@ -23,7 +23,7 @@ ctx ●●●○○○○○○○ 32%   5h ●●●●●●○○○○ 62% �
 }
 ```
 
-Requires `jq`. Both lines fit in an 80-column pane.
+Requires `jq`. In windows narrower than 120 columns, such as two sessions side by side, it shows a short version: no greeting text, and the two limits as numbers only.
 
 For a smooth-running cat and a live countdown, add `"refreshInterval": 1` to the `statusLine` block.
 
@@ -35,10 +35,25 @@ The greeting is in Norwegian and uses my name, and Sussi is my signature. Two en
 |---|---|
 | `STATUSLINE_NAME=Ola` | your name in the greeting. Empty (`STATUSLINE_NAME=`) means no name |
 | `STATUSLINE_PERSONAL=0` | turns off my signature: no name unless you set one, and no cat |
+| `STATUSLINE_THEME=jul` | the [Christmas theme](#christmas-theme-) |
 
 Put them in front of the command, for example `"command": "STATUSLINE_PERSONAL=0 ~/.claude/statusline.sh"`. `statusline.sh --help` lists them, and `--version` prints the version.
 
 ![The same status line with STATUSLINE_PERSONAL=0: a greeting without a name and no cat](docs/statusline-plain.png)
+
+## Christmas theme 🎄
+
+![The Christmas theme: a reindeer and a nisse run ahead of Sussi in the status line, a string of lights and a countdown in tmux](docs/statusline-jul.png)
+
+Three parts, and you can use any of them alone. All of them stop by themselves after 6 January.
+
+| Part | How to turn it on |
+|---|---|
+| Status line: a reindeer and a nisse run ahead of Sussi | put `STATUSLINE_THEME=jul` in front of the command |
+| Snow behind the text, and a nisse and a spruce above the prompt | `/plugin install jul --marketplace Mariisno/claude-statusline` |
+| tmux: a string of lights and a countdown to Christmas Eve | copy `themes/jul/jul-tmux.sh` to `~/.claude/scripts/` and run it. `--av` turns it off |
+
+With the plugin installed, `/jul` turns all three off and on. The switch is the file `~/.claude/jul-av`: while it exists, Christmas is off. The snow needs Claude Code's fullscreen interface. The tmux theme never edits your `~/.tmux.conf`, and is tested with tmux 3.7b on macOS.
 
 ## What it shows
 

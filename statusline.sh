@@ -9,8 +9,9 @@
 # Make it yours (environment variables, e.g. in the statusLine command):
 #   STATUSLINE_NAME=Ola      the name in the greeting (empty: no name). Default: Mari
 #   STATUSLINE_PERSONAL=0    turns off my signature: no name unless you set one, and no Sussi
+#   STATUSLINE_THEME=jul     Christmas theme from 1 December to 6 January, the usual line otherwise
 
-VERSION="1.1.0"
+VERSION="1.2.0"
 case "${1:-}" in
   --version|-v) echo "claude-statusline $VERSION by Mari Svennevik Notland"; exit 0 ;;
   --help|-h)
@@ -22,6 +23,7 @@ Claude Code pipes its session JSON to stdin, and the script prints two lines.
 
   STATUSLINE_NAME=Ola      the name in the greeting (empty: no name). Default: Mari
   STATUSLINE_PERSONAL=0    turns off my signature: no name unless you set one, and no Sussi
+  STATUSLINE_THEME=jul     Christmas theme from 1 December to 6 January, the usual line otherwise
 
   --help     this text
   --version  the version
@@ -54,6 +56,17 @@ elif [ "$hour" -ge 10 ] && [ "$hour" -lt 17 ]; then greeting="God dag$hi 🌤️
 elif [ "$hour" -ge 17 ] && [ "$hour" -lt 23 ]; then greeting="God kveld$hi 🌙"
 else greeting="God natt$hi ✨"
 fi
+
+# 🎄 The Christmas theme. It is off while ~/.claude/jul-av exists: that file is the switch /jul uses (themes/jul).
+jul=""
+if [ "${STATUSLINE_THEME:-}" = "jul" ] && [ ! -f "$HOME/.claude/jul-av" ]; then
+  case "$(date +%m%d)" in 12*|010[1-6]) jul=1; greeting="${greeting% *} 🎄" ;; esac
+fi
+
+# Narrow window, such as two sessions side by side: only what differs between them, so it stays calm.
+# Claude Code passes the width in COLUMNS. Without it, the full line is shown.
+narrow=""
+case "${COLUMNS:-}" in ''|*[!0-9]*) ;; *) [ "$COLUMNS" -lt 120 ] && { narrow=1; greeting="${greeting##* }"; } ;; esac
 
 # Effort level (how deeply Claude thinks), shown next to the model name
 effort=$(echo "$input" | jq -r '.effort.level // empty')
@@ -88,7 +101,19 @@ ctx_used=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
 # The status line redraws while Claude works, so she appears to run. At night she sleeps.
 track_len=6
 cat_track=""
-if [ "$personal" = "0" ]; then :
+if [ -n "$jul" ]; then  # the reindeer and the nisse run ahead, and Sussi follows
+  track_len=8
+  pos=$(( track_len - 1 - ($(date +%s) % track_len) ))
+  for ((i = 0; i < track_len; i++)); do
+    case $((i - pos)) in
+      0) cat_track+="🦌" ;;
+      1) cat_track+="🎅" ;;
+      3) if [ "$personal" = "0" ]; then cat_track+="· "; else cat_track+="🐈"; fi ;;
+      *) cat_track+="· " ;;
+    esac
+  done
+  cat_track="🎁 ${cat_track} 🎁"
+elif [ "$personal" = "0" ]; then :
 elif [ "$hour" -ge 23 ] || [ "$hour" -lt 6 ]; then cat_track="🐈💤"
 else
   pos=$(( track_len - 1 - ($(date +%s) % track_len) ))  # runs right-to-left, then loops
@@ -98,6 +123,10 @@ else
     else cat_track+="  "
     fi
   done
+fi
+
+if [ -n "$narrow" ] && [ -n "$cat_track" ]; then
+  if [ -n "$jul" ]; then cat_track="🦌🎅"; else case "$cat_track" in *💤) ;; *) cat_track="🐈" ;; esac; fi
 fi
 
 # Git branch, with * when there are unsaved (uncommitted) changes
@@ -131,6 +160,9 @@ dots() { # dots <percent>  →  ●●●○○○○○○○
 }
 meter() { # meter <label> <percent> [extra]
   local c; c=$(tone "$2")
+  if [ -n "$narrow" ] && [ "$1" != ctx ]; then  # the limits are the same in every window: just the number
+    printf "\033[38;5;%sm%s\033[0m \033[38;5;%sm%s%%\033[0m" "$DIM" "$1" "$c" "$2"; return
+  fi
   printf "\033[38;5;%sm%s\033[0m %s \033[38;5;%sm%s%%\033[0m" "$DIM" "$1" "$(dots "$2")" "$c" "$2"
   [ -n "${3:-}" ] && printf " \033[38;5;%sm· %s\033[0m" "$LAVENDER" "$3"
 }

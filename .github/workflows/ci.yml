@@ -18,5 +18,5 @@ jobs:
       - uses: actions/checkout@v7
       # nb_NO for the smoke test's decimal-comma case (not on the runner by default).
       - run: sudo locale-gen nb_NO.UTF-8
-      - run: shellcheck --severity=error statusline.sh tests/smoke.sh
+      - run: shellcheck --severity=error statusline.sh themes/jul/jul-tmux.sh tests/smoke.sh
       - run: bash tests/smoke.sh

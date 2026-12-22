@@ -1,0 +1,1 @@
+{ "name": "claude-statusline", "description": "Themes that go with claude-statusline", "owner": { "name": "Mariisno" }, "plugins": [{ "name": "jul", "source": "./themes/jul/mod" }] }
