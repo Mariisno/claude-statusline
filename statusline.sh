@@ -191,6 +191,15 @@ reset_day() { # reset_day <epoch>  →  "fre 16:57" (macOS date -r, GNU date -d 
   printf "%s %s" "${days[$((d - 1))]}" "$t"
 }
 
+bar_meter() { # bar_meter <label> <percent> [extra]  →  the same meter in tmux colours, with five dots
+  local fill=$(( ($2 * 5 + 50) / 100 )) on="" off="" i c; c=$(tone "$2")
+  [ "$2" -gt 0 ] && [ "$fill" -eq 0 ] && fill=1
+  [ "$fill" -gt 5 ] && fill=5
+  for ((i = 0; i < 5; i++)); do if [ "$i" -lt "$fill" ]; then on+="●"; else off+="○"; fi; done
+  printf '#[fg=colour250]%s #[fg=colour%s]%s#[fg=colour%s]%s #[fg=colour%s]%s%%' "$1" "$c" "$on" "$DIM" "$off" "$c" "$2"
+  [ -n "${3:-}" ] && printf ' #[fg=colour%s]· %s' "$LAVENDER" "$3"
+}
+
 parts=()
 [ -n "$ctx_used" ] && parts+=("$(meter ctx "$(num "$ctx_used")")")
 h5=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
@@ -205,9 +214,14 @@ if [ -n "$d7" ] && [ -z "$bar" ] && { [ -z "$second" ] || [ "$(num "$d7")" -ge 8
 fi
 if [ -n "$bar" ] && [ -z "$second" ] && [ -n "$h5$d7" ]; then  # the left pane hands the limits to the bar
   ny=""
-  for m in ${h5:+"5h $(num "$h5")"} ${d7:+"7d $(num "$d7")"}; do
-    if [ "${m#* }" -ge 80 ]; then ny+="#[fg=colour$CORAL]$m%#[default]  "; else ny+="$m%  "; fi
-  done
+  if [ -n "$h5" ]; then
+    r=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
+    ny+="$(bar_meter 5h "$(num "$h5")" "${r:+$(until_reset "$r")}")   "
+  fi
+  if [ -n "$d7" ]; then
+    r=$(echo "$input" | jq -r '.rate_limits.seven_day.resets_at // empty')
+    ny+="$(bar_meter 7d "$(num "$d7")" "${r:+$(reset_day "$r")}")   "
+  fi
   [ "$ny" = "$bar_limits" ] || tmux set-option -w -t "$TMUX_PANE" @claude_limits "$ny" 2>/dev/null
 fi
 if [ ${#parts[@]} -gt 0 ]; then

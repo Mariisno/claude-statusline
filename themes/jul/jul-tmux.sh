@@ -33,7 +33,7 @@ HILSEN='#{?#{m/r:^(12(0[1-9]|1[0-9]|2[0-2])),%m%d},#{e|-:24,%d} dager til julaft
 FANE="#[range=window|#{window_index}] #I #W #[norange]"
 AKTIV="#[range=window|#{window_index} list=focus]#[fg=$GRAN bg=$GULL bold] #I #W #[norange list=on]#[fg=$LYS bg=$GRAN nobold]"
 # Kvotene fra statuslinja, bare når vinduet er delt (da viser ikke rutene dem selv).
-KVOTE="#{?#{&&:#{!=:#{window_panes},1},#{==:#{window_zoomed_flag},0}},#[fg=$SVAK]#{@claude_limits}  ,}"
+KVOTE="#{?#{&&:#{!=:#{window_panes},1},#{==:#{window_zoomed_flag},0}},#{@claude_limits},}"
 LINJE="#[align=left fg=$GULL bg=$GRAN bold] 🎄 #S #[nobold fg=$LYS]#[list=on align=left]#[list=left-marker]<#[list=right-marker]>#[list=on]#{W:$FANE,$AKTIV}#[nolist align=right]$KVOTE#[fg=$GULL bg=$GRAN]$HILSEN #[fg=$SVAK] %H:%M "
 
 if [ $# -gt 0 ]; then okter=$(printf '%s\n' "$@"); else okter=$(tmux list-sessions -F '#{?session_attached,1,0} #{session_name}' | sed -n 's/^1 //p'); fi
