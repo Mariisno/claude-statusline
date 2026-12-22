@@ -158,8 +158,10 @@ PINK=218; BLUE=117; LAVENDER=183; MINT=151; PEACH=223; CORAL=209; DIM=245; FAINT
 # Only when there is room, so the numbers are never cut off.
 run=""
 if [ -n "$bar" ]; then
-  used=$(( ${#project} + 2 + ${#model} ${effort:+ + 3 + ${#effort}} ${account:+ + 7} ${branch:+ + ${#branch} - 21} ${ctx_used:+ + 21} ))
-  room=$((COLUMNS - 4 - used))
+  room=$((COLUMNS - 6 - ${#project} - ${#model}))
+  [ -n "$effort" ] && room=$((room - 3 - ${#effort}))
+  [ -n "$branch" ] && room=$((room + 21 - ${#branch}))  # 21 characters of colour codes take no room
+  [ -n "$ctx_used" ] && room=$((room - 21))
   if [ -z "$second" ]; then
     if [ "$room" -ge $((${#hello} + 3)) ]; then greeting="$hello"; elif [ "$room" -ge 4 ]; then greeting="${hello##* }"; fi
   elif [ "$room" -ge 25 ] || [ -z "$full_track" ]; then run="$full_track"
