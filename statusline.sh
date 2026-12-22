@@ -66,7 +66,7 @@ fi
 # Narrow window, such as two sessions side by side: only what differs between them, so it stays calm.
 # Claude Code passes the width in COLUMNS. Without it, the full line is shown.
 narrow=""
-case "${COLUMNS:-}" in ''|*[!0-9]*) ;; *) [ "$COLUMNS" -lt 120 ] && { narrow=1; greeting="${greeting##* }"; } ;; esac
+case "${COLUMNS:-}" in ''|*[!0-9]*) ;; *) [ "$COLUMNS" -lt 120 ] && { narrow=1; hello="$greeting"; greeting="${greeting##* }"; } ;; esac
 # Side by side in tmux, what the panes share is shown once. With the Christmas bar on (themes/jul, @jul), the limits
 # move down to that bar and each pane gets one line. Without it, the left pane shows them and the others only their own.
 second=""; bar=""
@@ -135,6 +135,7 @@ else
   done
 fi
 
+full_track="$cat_track"
 if [ -n "$second$bar" ]; then cat_track=""
 elif [ -n "$narrow" ] && [ -n "$cat_track" ]; then
   if [ -n "$jul" ]; then cat_track="🦌🎅"; else case "$cat_track" in *💤) ;; *) cat_track="🐈" ;; esac; fi
@@ -153,6 +154,17 @@ fi
 PINK=218; BLUE=117; LAVENDER=183; MINT=151; PEACH=223; CORAL=209; DIM=245; FAINT=242
 
 # Pink greeting · blue project · lavender branch · dim model + effort · Sussi
+# With the bar on, the two panes share the fun: the left one says hello, the right one has the cat (and the reindeer).
+# Only when there is room, so the numbers are never cut off.
+run=""
+if [ -n "$bar" ]; then
+  used=$(( ${#project} + 2 + ${#model} ${effort:+ + 3 + ${#effort}} ${account:+ + 7} ${branch:+ + ${#branch} - 21} ${ctx_used:+ + 21} ))
+  room=$((COLUMNS - 4 - used))
+  if [ -z "$second" ]; then
+    if [ "$room" -ge $((${#hello} + 3)) ]; then greeting="$hello"; elif [ "$room" -ge 4 ]; then greeting="${hello##* }"; fi
+  elif [ "$room" -ge 25 ] || [ -z "$full_track" ]; then run="$full_track"
+  elif [ "$room" -ge 6 ]; then if [ -n "$jul" ]; then run="🦌🎅"; else run="🐈"; fi; fi
+fi
 end="\n"; [ -n "$bar" ] && end="  "  # one line when the bar has the rest
 [ -n "$greeting" ] && printf "\033[38;5;${PINK}m%s\033[0m  " "$greeting"
 printf "\033[38;5;${BLUE}m%s\033[0m%b  \033[38;5;${DIM}m%s%b\033[0m%s%b" \
@@ -191,12 +203,11 @@ reset_day() { # reset_day <epoch>  →  "fre 16:57" (macOS date -r, GNU date -d 
   printf "%s %s" "${days[$((d - 1))]}" "$t"
 }
 
-bar_meter() { # bar_meter <label> <percent> [extra]  →  the same meter in tmux colours, with five dots
-  local fill=$(( ($2 * 5 + 50) / 100 )) on="" off="" i c; c=$(tone "$2")
-  [ "$2" -gt 0 ] && [ "$fill" -eq 0 ] && fill=1
-  [ "$fill" -gt 5 ] && fill=5
-  for ((i = 0; i < 5; i++)); do if [ "$i" -lt "$fill" ]; then on+="●"; else off+="○"; fi; done
-  printf '#[fg=colour250]%s #[fg=colour%s]%s#[fg=colour%s]%s #[fg=colour%s]%s%%' "$1" "$c" "$on" "$DIM" "$off" "$c" "$2"
+bar_meter() { # bar_meter <label> <percent> [extra]  →  the same meter in tmux colours
+  local fill=$(( ($2 + 5) / 10 )) on="" off="" i c; c=$(tone "$2")
+  [ "$fill" -gt 10 ] && fill=10
+  for ((i = 0; i < 10; i++)); do if [ "$i" -lt "$fill" ]; then on+="●"; else off+="○"; fi; done
+  printf '#[fg=colour248]%s #[fg=colour%s]%s#[fg=colour%s]%s #[fg=colour%s]%s%%' "$1" "$c" "$on" "$DIM" "$off" "$c" "$2"
   [ -n "${3:-}" ] && printf ' #[fg=colour%s]· %s' "$LAVENDER" "$3"
 }
 
@@ -228,3 +239,5 @@ if [ ${#parts[@]} -gt 0 ]; then
   out="${parts[0]}"; for m in "${parts[@]:1}"; do out="$out   $m"; done
   printf "%s" "$out"
 fi
+[ -n "$run" ] && printf "  %s" "$run"
+exit 0

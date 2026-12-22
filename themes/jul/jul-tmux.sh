@@ -27,14 +27,14 @@ lenke() { # $1 = 0 eller 1: hvilke som er tent
   done
   printf '%s' "$ut"
 }
-SLYNGE="#[bg=$GRAN]#{?#{m/r:[02468]\$,%S},$(lenke 0),$(lenke 1)}"
-
 HILSEN='#{?#{m/r:^(12(0[1-9]|1[0-9]|2[0-2])),%m%d},#{e|-:24,%d} dager til julaften,#{?#{==:%m%d,1223},God lille julaften,#{?#{m/r:^122[4-6],%m%d},God jul,#{?#{m/r:^12(2|30),%m%d},God romjul,#{?#{==:%m%d,1231},Godt nyttår,Godt nytt år}}}}}'
+# Nedtellingen henger midt i lysslynga, så linja under har plass til faner, kvoter og klokke.
+SLYNGE="#[bg=$GRAN]#{?#{m/r:[02468]\$,%S},$(lenke 0),$(lenke 1)}#[align=absolute-centre fg=$GULL bg=$GRAN]   $HILSEN   "
 FANE="#[range=window|#{window_index}] #I #W #[norange]"
 AKTIV="#[range=window|#{window_index} list=focus]#[fg=$GRAN bg=$GULL bold] #I #W #[norange list=on]#[fg=$LYS bg=$GRAN nobold]"
 # Kvotene fra statuslinja, bare når vinduet er delt (da viser ikke rutene dem selv).
 KVOTE="#{?#{&&:#{!=:#{window_panes},1},#{==:#{window_zoomed_flag},0}},#{@claude_limits},}"
-LINJE="#[align=left fg=$GULL bg=$GRAN bold] 🎄 #S #[nobold fg=$LYS]#[list=on align=left]#[list=left-marker]<#[list=right-marker]>#[list=on]#{W:$FANE,$AKTIV}#[nolist align=right]$KVOTE#[fg=$GULL bg=$GRAN]$HILSEN #[fg=$SVAK] %H:%M "
+LINJE="#[align=left fg=$GULL bg=$GRAN bold] 🎄 #S #[nobold fg=$LYS]#[list=on align=left]#[list=left-marker]<#[list=right-marker]>#[list=on]#{W:$FANE,$AKTIV}#[nolist align=right]$KVOTE#[fg=$SVAK bg=$GRAN]%H:%M "
 
 if [ $# -gt 0 ]; then okter=$(printf '%s\n' "$@"); else okter=$(tmux list-sessions -F '#{?session_attached,1,0} #{session_name}' | sed -n 's/^1 //p'); fi
 [ -n "$okter" ] || { echo "Fant ingen åpen tmux-økt."; exit 1; }
