@@ -8,6 +8,7 @@ VALG="status status-interval status-style status-format message-style @jul"
 
 av() {
   tmux list-sessions -F '#{@jul} #{session_name}' 2>/dev/null | sed -n 's/^1 //p' | while IFS= read -r s; do
+    tmux list-windows -t "=$s:" -F '#{window_id}' | while IFS= read -r w; do tmux set -wu -t "$w" @claude_limits; done
     for o in $VALG; do tmux set -u -t "=$s:" "$o"; done
   done
 }
@@ -31,7 +32,9 @@ SLYNGE="#[bg=$GRAN]#{?#{m/r:[02468]\$,%S},$(lenke 0),$(lenke 1)}"
 HILSEN='#{?#{m/r:^(12(0[1-9]|1[0-9]|2[0-2])),%m%d},#{e|-:24,%d} dager til julaften,#{?#{==:%m%d,1223},God lille julaften,#{?#{m/r:^122[4-6],%m%d},God jul,#{?#{m/r:^12(2|30),%m%d},God romjul,#{?#{==:%m%d,1231},Godt nyttår,Godt nytt år}}}}}'
 FANE="#[range=window|#{window_index}] #I #W #[norange]"
 AKTIV="#[range=window|#{window_index} list=focus]#[fg=$GRAN bg=$GULL bold] #I #W #[norange list=on]#[fg=$LYS bg=$GRAN nobold]"
-LINJE="#[align=left fg=$GULL bg=$GRAN bold] 🎄 #S #[nobold fg=$LYS]#[list=on align=left]#[list=left-marker]<#[list=right-marker]>#[list=on]#{W:$FANE,$AKTIV}#[nolist align=right fg=$GULL]$HILSEN #[fg=$SVAK] %H:%M "
+# Kvotene fra statuslinja, bare når vinduet er delt (da viser ikke rutene dem selv).
+KVOTE="#{?#{&&:#{!=:#{window_panes},1},#{==:#{window_zoomed_flag},0}},#[fg=$SVAK]#{@claude_limits}  ,}"
+LINJE="#[align=left fg=$GULL bg=$GRAN bold] 🎄 #S #[nobold fg=$LYS]#[list=on align=left]#[list=left-marker]<#[list=right-marker]>#[list=on]#{W:$FANE,$AKTIV}#[nolist align=right]$KVOTE#[fg=$GULL bg=$GRAN]$HILSEN #[fg=$SVAK] %H:%M "
 
 if [ $# -gt 0 ]; then okter=$(printf '%s\n' "$@"); else okter=$(tmux list-sessions -F '#{?session_attached,1,0} #{session_name}' | sed -n 's/^1 //p'); fi
 [ -n "$okter" ] || { echo "Fant ingen åpen tmux-økt."; exit 1; }

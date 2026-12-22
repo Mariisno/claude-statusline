@@ -67,6 +67,16 @@ fi
 # Claude Code passes the width in COLUMNS. Without it, the full line is shown.
 narrow=""
 case "${COLUMNS:-}" in ''|*[!0-9]*) ;; *) [ "$COLUMNS" -lt 120 ] && { narrow=1; greeting="${greeting##* }"; } ;; esac
+# Side by side in tmux, what the panes share is shown once. With the Christmas bar on (themes/jul, @jul), the limits
+# move down to that bar and each pane gets one line. Without it, the left pane shows them and the others only their own.
+second=""; bar=""
+if [ -n "$narrow" ] && [ -n "${TMUX_PANE:-}" ]; then
+  IFS='|' read -r at_left bar bar_limits < <(tmux display-message -p -t "$TMUX_PANE" '#{pane_at_left}|#{@jul}|#{@claude_limits}' 2>/dev/null)
+  [ "$at_left" = 0 ] && second=1
+fi
+if [ -n "$second$bar" ]; then greeting=""; fi
+short() { if [ -n "$bar" ] && [ "${#1}" -gt 16 ]; then printf '%s…' "${1:0:15}"; else printf '%s' "$1"; fi; }
+project=$(short "$project")
 
 # Effort level (how deeply Claude thinks), shown next to the model name
 effort=$(echo "$input" | jq -r '.effort.level // empty')
@@ -125,7 +135,8 @@ else
   done
 fi
 
-if [ -n "$narrow" ] && [ -n "$cat_track" ]; then
+if [ -n "$second$bar" ]; then cat_track=""
+elif [ -n "$narrow" ] && [ -n "$cat_track" ]; then
   if [ -n "$jul" ]; then cat_track="🦌🎅"; else case "$cat_track" in *💤) ;; *) cat_track="🐈" ;; esac; fi
 fi
 
@@ -135,15 +146,17 @@ if [ -n "$dir" ] && git -C "$dir" rev-parse --is-inside-work-tree >/dev/null 2>&
   branch=$(git -C "$dir" branch --show-current 2>/dev/null)
   [ -z "$branch" ] && branch=$(git -C "$dir" rev-parse --short HEAD 2>/dev/null)
   [ -n "$(git -C "$dir" status --porcelain 2>/dev/null | head -1)" ] && branch="$branch*"
-  branch="  \033[38;5;183m$branch\033[0m"
+  branch="  \033[38;5;183m$(short "$branch")\033[0m"
 fi
 
 # Pastel palette (256-colour, made for dark themes)
 PINK=218; BLUE=117; LAVENDER=183; MINT=151; PEACH=223; CORAL=209; DIM=245; FAINT=242
 
 # Pink greeting · blue project · lavender branch · dim model + effort · Sussi
-printf "\033[38;5;${PINK}m%s\033[0m  \033[38;5;${BLUE}m%s\033[0m%b  \033[38;5;${DIM}m%s%b\033[0m%s\n" \
-  "$greeting" "$project" "$branch" "$model" "$effort_tag" "${cat_track:+  $cat_track}"
+end="\n"; [ -n "$bar" ] && end="  "  # one line when the bar has the rest
+[ -n "$greeting" ] && printf "\033[38;5;${PINK}m%s\033[0m  " "$greeting"
+printf "\033[38;5;${BLUE}m%s\033[0m%b  \033[38;5;${DIM}m%s%b\033[0m%s%b" \
+  "$project" "$branch" "$model" "$effort_tag" "${cat_track:+  $cat_track}" "$end"
 
 # ── Line 2: soft dot meters ───────────────────────────────────────────────────
 #   ctx  how full this conversation is
@@ -181,14 +194,21 @@ reset_day() { # reset_day <epoch>  →  "fre 16:57" (macOS date -r, GNU date -d 
 parts=()
 [ -n "$ctx_used" ] && parts+=("$(meter ctx "$(num "$ctx_used")")")
 h5=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
-if [ -n "$h5" ]; then
+if [ -n "$h5" ] && [ -z "$bar" ] && { [ -z "$second" ] || [ "$(num "$h5")" -ge 80 ]; }; then  # near the limit it shows everywhere
   r=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
   parts+=("$(meter 5h "$(num "$h5")" "${r:+$(until_reset "$r")}")")
 fi
 d7=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
-if [ -n "$d7" ]; then
+if [ -n "$d7" ] && [ -z "$bar" ] && { [ -z "$second" ] || [ "$(num "$d7")" -ge 80 ]; }; then
   r=$(echo "$input" | jq -r '.rate_limits.seven_day.resets_at // empty')
   parts+=("$(meter 7d "$(num "$d7")" "${r:+$(reset_day "$r")}")")
+fi
+if [ -n "$bar" ] && [ -z "$second" ] && [ -n "$h5$d7" ]; then  # the left pane hands the limits to the bar
+  ny=""
+  for m in ${h5:+"5h $(num "$h5")"} ${d7:+"7d $(num "$d7")"}; do
+    if [ "${m#* }" -ge 80 ]; then ny+="#[fg=colour$CORAL]$m%#[default]  "; else ny+="$m%  "; fi
+  done
+  [ "$ny" = "$bar_limits" ] || tmux set-option -w -t "$TMUX_PANE" @claude_limits "$ny" 2>/dev/null
 fi
 if [ ${#parts[@]} -gt 0 ]; then
   out="${parts[0]}"; for m in "${parts[@]:1}"; do out="$out   $m"; done

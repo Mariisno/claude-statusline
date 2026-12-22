@@ -140,8 +140,9 @@ export const register: Register = on => {
     }
     const { Box, Text } = $.ui.resolve(e)
 
-    // Smalt vindu: én rolig rad i stedet for tre.
+    // Smalt vindu: én rolig rad i stedet for tre. I tmux står nedtellingen alt i linja nederst.
     if (e.props.bodyColumns < NARROW) {
+      if (await $.env.get('TMUX').catch(() => undefined)) return next(e)
       return (
         <Box flexDirection="row" gap={1}>
           <Text>🎅</Text>
