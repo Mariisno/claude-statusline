@@ -1,0 +1,1 @@
+{ "name": "jul", "version": "0.1.0", "author": { "name": "Mari Svennevik Notland" }, "license": "MIT", "description": "Jul i terminalen: snø bak teksten og en nisse over skrivefeltet. /jul slår av og på.", "types": "./types/index.d.ts" }
