@@ -9,6 +9,7 @@ const FLAKES = ['·', '•', '*', '❅', '❆'].map(c => c.codePointAt(0) as num
 const COLORS = [0x5f7fa3, 0x7f9fc4, 0xa9c4e2, 0xd6e6f7]
 const TICK = 300
 const CELLS_PER_FLAKE = 85
+const NARROW = 120 // smalere enn dette: to økter ved siden av hverandre
 const TICKS_PER_SYNC = 17 // ca. 5 sekunder
 
 type Flake = { x: number; y: number; speed: number; sway: number; glyph: number; color: number }
@@ -64,7 +65,7 @@ export const register: Register = on => {
     if (c === columns && r === rows) return
     columns = c
     rows = r
-    flakes = Array.from({ length: Math.round((c * r) / CELLS_PER_FLAKE) }, () => newFlake(c, Math.random() * r))
+    flakes = Array.from({ length: Math.round((c * r) / (c < NARROW ? CELLS_PER_FLAKE * 2 : CELLS_PER_FLAKE)) }, () => newFlake(c, Math.random() * r))
   }
 
   const frame = (): string => {
@@ -138,6 +139,17 @@ export const register: Register = on => {
       return next(e)
     }
     const { Box, Text } = $.ui.resolve(e)
+
+    // Smalt vindu: én rolig rad i stedet for tre. I tmux står nedtellingen alt i linja nederst.
+    if (e.props.bodyColumns < NARROW) {
+      if (await $.env.get('TMUX').catch(() => undefined)) return next(e)
+      return (
+        <Box flexDirection="row" gap={1}>
+          <Text>🎅</Text>
+          <Text dimColor>{text}</Text>
+        </Box>
+      )
+    }
 
     return (
       <Box flexDirection="row" gap={2}>
