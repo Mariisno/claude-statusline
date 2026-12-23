@@ -43,7 +43,7 @@ Put them in front of the command, for example `"command": "STATUSLINE_PERSONAL=0
 
 ## Christmas theme 🎄
 
-![The Christmas theme: a reindeer and a nisse run ahead of Sussi in the status line, a string of lights and a countdown in tmux](docs/statusline-jul.png)
+![The Christmas theme: a reindeer and a nisse run ahead of Sussi in the status line, and in tmux the nisse rides his sleigh across a starry sky with the countdown behind it](docs/statusline-jul.png)
 
 Three parts, and you can use any of them alone. All of them stop by themselves after 6 January.
 
@@ -51,9 +51,9 @@ Three parts, and you can use any of them alone. All of them stop by themselves a
 |---|---|
 | Status line: a reindeer and a nisse run ahead of Sussi | put `STATUSLINE_THEME=jul` in front of the command |
 | Snow behind the text, and a nisse and a spruce above the prompt | `/plugin install jul --marketplace Mariisno/claude-statusline` |
-| tmux: a string of lights and a countdown to Christmas Eve | copy `themes/jul/jul-tmux.sh` to `~/.claude/scripts/` and run it. `--av` turns it off |
+| tmux: the nisse rides his sleigh across a starry sky, with a countdown to Christmas Eve behind it | copy `themes/jul/jul-tmux.sh` to `~/.claude/scripts/` and run it. `--av` turns it off |
 
-In windows narrower than 120 columns the nisse and the spruce become one line, and there is less snow. In tmux that line goes away too, because the countdown is already in the bar, and the 5-hour and weekly limits move down there too, with their dots and reset times, so each pane needs only one line. The left pane has the greeting and the right pane has the reindeer, the nisse and Sussi, when there is room. With the plugin installed, `/jul` turns all three off and on. The switch is the file `~/.claude/jul-av`: while it exists, Christmas is off. The snow needs Claude Code's fullscreen interface. The tmux theme never edits your `~/.tmux.conf`, and is tested with tmux 3.7b on macOS.
+In windows narrower than 120 columns the nisse and the spruce become one line, and there is less snow. In tmux that line goes away too, because the countdown is already in the bar, and the 5-hour and weekly limits move down there too, with their dots and reset times, so each pane needs only one line. With the plugin installed, `/jul` turns all three off and on. The switch is the file `~/.claude/jul-av`: while it exists, Christmas is off. The snow needs Claude Code's fullscreen interface. The tmux theme never edits your `~/.tmux.conf`, and is tested with tmux 3.7b on macOS.
 
 ## What it shows
 

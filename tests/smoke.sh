@@ -57,10 +57,8 @@ plain=$(sed 's/#\[[^]]*\]//g' "$tmp/bar")
 [[ "$plain" == '5h ●●●○○○○○○○ 25% · '*'7d ●●●●●●○○○○ 60% · '* ]] && echo '✓ bar: got the limits' || { echo "✗ bar: got «$(cat "$tmp/bar")»"; failed=1; }
 BAR=1 pane 0 88 'bar: right pane is one line too' "$full" '40%' '60%'
 short='{"model":{"display_name":"Opus"},"workspace":{"current_dir":"/my-project"},"context_window":{"used_percentage":40}}'
-BAR=1 pane 1 88 'bar: the left pane says hello' "$short" ', Mari' '🐈'
-BAR=1 pane 0 88 'bar: the right pane has the cat' "$short" '🐈' ', Mari'
-BAR=1 pane 0 45 'bar: no cat when there is no room' "$short" '40%' '🐈'
-BAR=1 STATUSLINE_PERSONAL=0 pane 0 88 'bar: no cat without the signature' "$full" '40%' '🐈'
+BAR=1 pane 1 88 'bar: no greeting in the pane' "$short" '40%' ', Mari'
+BAR=1 pane 0 88 'bar: no cat in the pane' "$short" '40%' '🐈'
 pane 0 176 'wide pane: full line' "$full" ', Mari'
 # The Christmas theme: opt-in, only in season, and off while ~/.claude/jul-av exists.
 mkdir -p "$tmp/bin" "$tmp/.claude"
